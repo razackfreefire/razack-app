@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<title>RAZACK — Personal AI Assistant</title>
+<style>
+:root{--bg:#000;--card:#111;--card2:#1a1a1a;--gold:#d4af37;--gold2:#f1d26a;--text:#fff;--muted:#b9b9b9;--line:#2a2a2a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 190px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#000;font-weight:800;display:grid;place-items:center;font-size:20px}
+.title{flex:1;font-size:15px;font-weight:700;letter-spacing:.3px}
+.title span{color:var(--gold)}
+.profile{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--gold);background:var(--card);display:grid;place-items:center;color:var(--gold);cursor:pointer}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h1{font-size:28px;margin:6px 0 2px}
+h1 em{font-style:normal;color:var(--gold)}
+.sub{margin:0 0 4px;font-size:18px;font-weight:600}
+.lead{margin:0 0 18px;color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px;text-align:left;color:var(--text);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:10px;min-height:112px;transition:transform .15s,border-color .15s}
+.card:active{transform:scale(.97);border-color:var(--gold)}
+.card:last-child{grid-column:1/-1;min-height:92px;flex-direction:row;align-items:center}
+.ico{width:44px;height:44px;border-radius:14px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.5);color:var(--gold);display:grid;place-items:center;flex:none}
+.card b{font-size:15px}
+.card small{display:block;color:var(--muted);font-size:12.5px;font-weight:400;margin-top:2px}
+#msgs{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+.m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14.5px;word-wrap:break-word}
+.u{align-self:flex-end;background:var(--gold);color:#000;border-bottom-right-radius:4px}
+.a{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.composer{margin-top:18px;background:var(--card);border:1px solid var(--gold);border-radius:22px;padding:8px}
+#chip{display:none;margin:0 6px 6px;padding:5px 10px;border-radius:12px;background:var(--card2);color:var(--gold2);font-size:13px}
+.row{display:flex;align-items:center;gap:6px}
+textarea{flex:1;min-width:0;background:transparent;border:0;outline:0;color:var(--text);font:inherit;font-size:16px;resize:none;max-height:110px;padding:8px 6px}
+textarea::placeholder{color:#8a8a8a}
+.ib{width:42px;height:42px;border-radius:50%;border:0;background:transparent;color:var(--gold);display:grid;place-items:center;cursor:pointer;flex:none}
+.ib.rec{background:#7a1111;color:#fff}
+.send{background:var(--gold);color:#000}
+#status{min-height:18px;margin:8px 4px 0;font-size:12.5px;color:var(--muted)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,10,.96);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 14px;cursor:pointer;border-radius:12px}
+nav button.on{color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--card2);border:1px solid var(--gold);color:var(--text);padding:10px 14px;border-radius:14px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.view{display:none}.view.on{display:block}
+.back{background:none;border:0;color:var(--gold);font:inherit;font-size:15px;padding:4px 0;margin-bottom:8px;cursor:pointer}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.panel h2{margin:0 0 4px;font-size:18px;color:var(--gold)}
+.panel p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+.f input{background:#000;border:1px solid var(--line);border-radius:12px;color:#fff;font:inherit;font-size:16px;padding:10px}
+.f input:focus{outline:0;border-color:var(--gold)}
+.res{margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px;font-size:14.5px}
+.res div{display:flex;justify-content:space-between}.res b{color:var(--gold2)}
+.neg{color:#ff7b7b!important}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.tools{display:grid;gap:10px}
+.tool{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.tool:active{border-color:var(--gold)}.tool b{display:block;font-size:14.5px}.tool small{color:var(--muted);font-size:12.5px}
+.m{white-space:pre-wrap}
+.ab{text-align:center;padding-top:6px}
+.ring{width:210px;height:210px;border-radius:50%;margin:10px auto 18px;padding:5px;background:conic-gradient(from 200deg,#f1d26a,#9a7b1c,#f6e7a6,#d4af37,#7a5f10,#f1d26a);box-shadow:0 0 28px rgba(212,175,55,.35)}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;border:4px solid #000}
+.ab .lab{font-size:12px;letter-spacing:2px;color:var(--gold);margin:0}
+.ab h2{font-size:24px;letter-spacing:1px;margin:6px 0 4px}
+.ab .ttl{color:var(--gold2);font-size:13px;letter-spacing:1px;margin:0 0 20px}
+.ab .tag{color:var(--muted);font-size:14px;margin:14px 0 0;font-style:italic}
+.fc{font-size:24px;font-weight:700;margin:6px 0}.fm{color:var(--muted);font-size:14px;margin-bottom:4px}
+.row2{display:flex;gap:8px;margin-top:10px}
+.pill{background:var(--gold);color:#000;border:0;border-radius:20px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer}
+.pill.alt{background:transparent;color:var(--gold);border:1px solid var(--gold)}
+details{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600;font-size:14.5px}
+details ul,ul.fl{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13.5px}
+details li,ul.fl li{margin-bottom:4px}
+.lk{display:flex;gap:8px}.lk input{flex:1;min-width:0;background:#000;border:1px solid var(--line);border-radius:12px;color:#fff;font:inherit;font-size:16px;padding:10px}
+.ph{width:100%;height:100%;border-radius:50%;background:#000;color:var(--gold);display:grid;place-items:center;font-size:72px;font-weight:800;border:4px solid #000}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="view on" id="v-home">
+  <header>
+    <div class="logo">R</div>
+    <div class="title">RAZACK <span>—</span> Personal AI Assistant</div>
+    <button class="profile" id="prof" aria-label="Profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></button>
+  </header>
+
+  <h1>Good <em>day!</em></h1>
+  <p class="sub">How can I help you today?</p>
+  <p class="lead">I’m ready to assist you with your phone and business.</p>
+
+  <div class="grid">
+    <button class="card" data-n="Phone Assistant"><span class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span><b>Phone Assistant</b><small>Apps, calls, reminders</small></span></button>
+    <button class="card" data-n="Security Centre"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.500-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>Security Centre</b><small>Scams, accounts, privacy</small></span></button>
+    <button class="card" data-n="Business Centre"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18"/></svg></span><span><b>Business Centre</b><small>Shopify and products</small></span></button>
+    <button class="card" data-n="Learning Centre"><span class="ico"><svg viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c0 1.500 2.700 3 6 3s6-1.500 6-3v-4.500"/></svg></span><span><b>Learning Centre</b><small>English, business, tech</small></span></button>
+    <button class="card" data-n="Image Creation Centre"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-8 8"/></svg></span><span><b>Image Creation Centre</b><small>Create and edit images</small></span></button>
+  </div>
+
+  <div id="msgs" aria-live="polite"></div>
+
+  <div class="composer">
+    <div id="chip"></div>
+    <div class="row">
+      <button class="ib" id="att" aria-label="Attach file"><svg viewBox="0 0 24 24"><path d="M20 11.500l-8.500 8.500a5 5 0 01-7-7L13 4.500a3.500 3.500 0 015 5l-8.500 8.500a2 2 0 01-3-3L14 8"/></svg></button>
+      <textarea id="txt" rows="1" placeholder="Message RAZACK…"></textarea>
+      <button class="ib" id="mic" aria-label="Voice input"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+      <button class="ib send" id="send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+  <div id="status"></div>
+  <input type="file" id="file" hidden accept="image/*,.pdf,.txt,.doc,.docx">
+</div>
+<div class="view" id="v-biz">
+  <button class="back" id="bk">← Back to Home</button>
+  <h1>Business <em>Centre</em></h1>
+  <p class="lead">Tools for your Shopify business.</p>
+  <div class="panel">
+    <h2>Pricing and Profit Calculator</h2>
+    <p>Use the same currency in every box.</p>
+    <div class="f">
+      <label>Product cost<input id="c1" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+      <label>Shipping cost<input id="c2" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+      <label>Other costs (ads, packaging)<input id="c3" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+      <label>Payment fees (%)<input id="c4" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+      <label>Selling price<input id="c5" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+      <label>Target margin (%)<input id="c6" type="number" inputmode="decimal" min="0" step="any" value="30"></label>
+    </div>
+    <div class="res" id="res"></div>
+    <div class="note">These are estimates from the numbers you type. Real fees, taxes and returns can change your profit.</div>
+  </div>
+  <div class="panel">
+    <h2>Ask RAZACK</h2>
+    <p>Tap a tool. It fills the message box and takes you to the chat so you can finish the sentence and send it. RAZACK has no live internet, so it cannot check real prices, suppliers or sales.</p>
+    <div class="tools">
+      <button class="tool" data-p="Help me research this product idea: . Explain possible demand, competition, opportunities and risks, and tell me what I must check with live data."><b>Product Research</b><small>Demand, competition, risks</small></button>
+      <button class="tool" data-p="Help me prepare questions and a safety checklist to evaluate a supplier for this product: ."><b>Supplier Assistant</b><small>Questions and red flags</small></button>
+      <button class="tool" data-p="Write a professional product title, description, features, benefits and specifications for: ."><b>Product Description Writer</b><small>Titles and descriptions</small></button>
+      <button class="tool" data-p="Give me ad ideas, social media captions and a short video script for TikTok, Instagram and Facebook for this product: ."><b>Marketing Assistant</b><small>Ads, captions, scripts</small></button>
+      <button class="tool" data-p="Help me with my Shopify store. My question is: ."><b>Shopify Store Assistant</b><small>Pages, policies, orders</small></button>
+    </div>
+  </div>
+</div>
+<div class="view" id="v-learn">
+  <button class="back" data-go="home">← Back to Home</button>
+  <h1>Learning <em>Centre</em></h1>
+  <p class="lead">Practice real words and phrases. Tap Listen to hear them.</p>
+  <div class="panel"><h2>English phrase</h2>
+    <div class="fc" id="en-t"></div><div class="fm" id="en-m"></div>
+    <div class="row2"><button class="pill" id="en-l">Listen</button><button class="pill alt" id="en-n">Next</button></div></div>
+  <div class="panel"><h2>Chinese word</h2>
+    <div class="fc" id="zh-t"></div><div class="fm" id="zh-p"></div><div class="fm" id="zh-m"></div>
+    <div class="row2"><button class="pill" id="zh-l">Listen</button><button class="pill alt" id="zh-n">Next</button></div>
+    <div class="note">If you hear nothing, your phone may need a Chinese voice installed.</div></div>
+  <div class="panel"><h2>Ask RAZACK to teach you</h2>
+    <p>These fill the message box on the Home screen. They need the RAZACK AI connection, which is not set up yet.</p>
+    <div class="tools">
+      <button class="tool" data-p="Teach me a short English lesson about: ."><b>English Learning</b><small>Grammar and vocabulary</small></button>
+      <button class="tool" data-p="Translate this and explain it simply: ."><b>Translation</b><small>Translate and explain</small></button>
+      <button class="tool" data-p="Teach me a short Chinese lesson with pinyin about: ."><b>Chinese Learning</b><small>Words, pinyin, meaning</small></button>
+      <button class="tool" data-p="Explain this business idea in simple steps: ."><b>Business Learning</b><small>Simple explanations</small></button>
+      <button class="tool" data-p="Explain this technology topic in simple English: ."><b>Technology Education</b><small>Step-by-step tutorials</small></button>
+    </div></div>
+  <div class="note">Cards viewed so far: <b id="prog">0</b>. This counts cards you flipped, not how much you learned.</div>
+</div>
+<div class="view" id="v-sec">
+  <button class="back" data-go="home">← Back to Home</button>
+  <h1>Security <em>Centre</em></h1>
+  <p class="lead">Guidance to stay safer. RAZACK does not scan your phone or guarantee protection.</p>
+  <div class="panel"><h2>Link checker</h2>
+    <p>Paste a link. This looks for common warning signs only. It cannot prove a link is safe.</p>
+    <div class="lk"><input id="lkin" type="text" inputmode="url" placeholder="Paste a link here"><button class="pill" id="lkgo">Check</button></div>
+    <ul class="fl" id="lkout"></ul></div>
+  <div class="panel"><h2>Ask RAZACK about a message</h2>
+    <p>Needs the RAZACK AI connection, which is not set up yet.</p>
+    <div class="tools"><button class="tool" data-p="Check this message for scam warning signs and explain them simply: ."><b>Is this message a scam?</b><small>Paste a suspicious SMS or email</small></button></div></div>
+  <div class="panel"><h2>Safety guides</h2>
+    <details><summary>Spot a scam</summary><ul>
+      <li>It rushes you or scares you. “Act now or lose your account.”</li>
+      <li>It asks for your PIN, password or a code sent to your phone. Real companies never ask for these.</li>
+      <li>It says you won a prize you never entered.</li>
+      <li>It asks you to pay a stranger by mobile money, gift card or bank transfer.</li>
+      <li>A “friend” asks for money by message. Call them on a number you already know.</li>
+      <li>If it sounds too good to be true, it usually is.</li></ul></details>
+    <details><summary>Turn on two-step verification</summary><ul>
+      <li>Google: open myaccount.google.com, then Security, then 2-Step Verification.</li>
+      <li>WhatsApp: Settings, then Account, then Two-step verification, then Turn on, and set a 6-digit PIN.</li>
+      <li>Facebook: Settings, then Accounts Centre, then Password and security, then Two-factor authentication.</li>
+      <li>Menu names can change. You make these changes yourself. RAZACK only shows the steps.</li></ul></details>
+    <details><summary>Check app permissions</summary><ul>
+      <li>Open Settings, then Security and privacy (or Privacy), then Permission manager. Names differ on some phones.</li>
+      <li>Look at Microphone, Camera, Location and SMS. Choose “Allow only while using the app” or “Don’t allow” for apps that do not need them.</li>
+      <li>Uninstall apps you no longer use.</li></ul></details>
+    <details><summary>Password and login safety</summary><ul>
+      <li>Use a different password for every important account.</li>
+      <li>Long passwords made of several words are stronger than short complicated ones.</li>
+      <li>Never share a code sent to your phone, even with someone who says they are support.</li>
+      <li>Keep your recovery email and phone number up to date.</li></ul></details>
+    <details><summary>Prepare for a lost phone</summary><ul>
+      <li>Set a screen lock (PIN, pattern or fingerprint).</li>
+      <li>Turn on Find My Device (Google), or Find My Mobile / SmartThings Find on Samsung.</li>
+      <li>Write down your phone’s IMEI number. Dial *#06# to see it.</li>
+      <li>Keep your Google account recovery details current.</li></ul></details>
+  </div>
+</div>
+<div class="view" id="v-about">
+  <button class="back" id="bk2">← Back to Home</button>
+  <div class="ab">
+    <p class="lab">CREATOR PROFILE</p>
+    <div class="ring"><img alt="Official creator photo of Abdul Razack Jalloh" src="creator.jpg" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:'R'}))"></div>
+    <h2>ABDUL RAZACK JALLOH</h2>
+    <p class="ttl">FOUNDER AND CREATOR</p>
+    <div class="panel">
+      <h2>About RAZACK</h2>
+      <p>RAZACK Personal AI Assistant</p>
+      <div class="note">Your Intelligent Personal Assistant. One Assistant. Many Possibilities.</div>
+      <div class="note">Version 1.0.0 · Stage 1 build</div>
+    </div>
+  </div>
+</div>
+</div>
+<nav>
+  <button class="on" data-n="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+  <button data-n="Chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat</button>
+  <button data-n="Business"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/></svg>Business</button>
+  <button data-n="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Settings</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var toastT;
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('show')},2600)}
+function soon(n){toast(n+' is not built yet. We will add it in a later step.')}
+function show(v){['home','biz','learn','sec','about'].forEach(function(n){$('v-'+n).classList.toggle('on',n===v)});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.n===(v==='biz'?'Business':v==='home'?'Home':''))});window.scrollTo(0,0)}
+var GO={'Business Centre':'biz','Learning Centre':'learn','Security Centre':'sec'};
+document.querySelectorAll('.card').forEach(function(b){b.onclick=function(){var g=GO[b.dataset.n];if(g)show(g);else soon(b.dataset.n)}});
+document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){show(b.dataset.go)}});
+$('prof').onclick=function(){show('about')};$('bk2').onclick=function(){show('home')};
+$('bk').onclick=function(){show('home')};
+document.querySelectorAll('nav button').forEach(function(b){b.onclick=function(){var n=b.dataset.n;
+  if(n==='Home')show('home');else if(n==='Business')show('biz');
+  else if(n==='Chat'){show('home');$('txt').scrollIntoView({behavior:'smooth',block:'center'});$('txt').focus()}
+  else soon(n)}});
+document.querySelectorAll('.tool').forEach(function(b){b.onclick=function(){show('home');var t=$('txt');t.value=b.dataset.p;
+  setTimeout(function(){t.scrollIntoView({behavior:'smooth',block:'center'});t.focus();var k=t.value.indexOf(': .');if(k<0)k=t.value.indexOf(' .');var p=t.value.indexOf(': .')>=0?t.value.indexOf(': .')+2:t.value.indexOf(' . ')>=0?t.value.indexOf(' . '):t.value.length;t.setSelectionRange(p,p)},120);
+  $('status').textContent='Finish the sentence in the box, then tap send.'}});
+
+/* Profit calculator */
+function num(id){var v=parseFloat($(id).value);return isNaN(v)?0:Math.max(v,0)}
+function f2(x){return (Math.round(x*100)/100).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}
+function calc(){
+  var cost=num('c1')+num('c2')+num('c3'),fee=num('c4')/100,price=num('c5'),tm=num('c6')/100,h='';
+  function row(a,b,c){h+='<div><span>'+a+'</span><b'+(c?' class="neg"':'')+'>'+b+'</b></div>'}
+  row('Total costs',f2(cost));
+  if(price>0){var feeAmt=price*fee,profit=price-feeAmt-cost;row('Payment fees',f2(feeAmt));row('Profit per sale',f2(profit),profit<0);
+    row('Profit margin',f2(profit/price*100)+'%',profit<0);if(cost>0)row('Markup on costs',f2(profit/cost*100)+'%',profit<0)}
+  if(cost>0&&tm+fee<1){row('Price for '+f2(tm*100)+'% margin',f2(cost/(1-fee-tm)))}
+  else if(cost>0){row('Price for target margin','Target too high')}
+  $('res').innerHTML=h}
+['c1','c2','c3','c4','c5','c6'].forEach(function(i){$(i).addEventListener('input',calc)});calc();
+
+/* Learning Centre */
+var EN=[["How are you doing?","A friendly way to ask how someone is."],["Could you help me, please?","A polite way to ask for help."],["I do not understand.","Use this when you did not get it."],["Can you repeat that, please?","Ask someone to say it again."],["Nice to meet you.","Say this when you meet someone for the first time."],["What does this mean?","Ask about a word or sentence."],["I am learning English.","Tell people you are studying."],["How much does it cost?","Ask the price of something."]];
+var ZH=[["你好","nǐ hǎo","Hello"],["谢谢","xièxie","Thank you"],["再见","zàijiàn","Goodbye"],["请","qǐng","Please"],["对不起","duìbuqǐ","I am sorry"],["是","shì","Yes / to be"],["不","bù","No / not"],["多少钱？","duōshao qián?","How much is it?"]];
+var ei=0,zi=0,prog=0;
+try{prog=parseInt(localStorage.getItem('rz_prog')||'0',10)||0}catch(e){}
+function saveProg(){prog++;$('prog').textContent=prog;try{localStorage.setItem('rz_prog',String(prog))}catch(e){}}
+function drawEN(){$('en-t').textContent=EN[ei][0];$('en-m').textContent=EN[ei][1]}
+function drawZH(){$('zh-t').textContent=ZH[zi][0];$('zh-p').textContent=ZH[zi][1];$('zh-m').textContent=ZH[zi][2]}
+function speak(t,l){try{if(!window.speechSynthesis){toast('Reading aloud is not available in this browser.');return}var u=new SpeechSynthesisUtterance(t);u.lang=l;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Could not read aloud.')}}
+$('en-n').onclick=function(){ei=(ei+1)%EN.length;drawEN();saveProg()};
+$('zh-n').onclick=function(){zi=(zi+1)%ZH.length;drawZH();saveProg()};
+$('en-l').onclick=function(){speak(EN[ei][0],'en-US')};
+$('zh-l').onclick=function(){speak(ZH[zi][0],'zh-CN')};
+drawEN();drawZH();$('prog').textContent=prog;
+
+/* Security Centre: link checker */
+function chk(u){var f=[],s=u.trim();if(!s)return['Paste a link first.'];var x;
+  try{x=new URL(/^[a-z]+:\/\//i.test(s)?s:'http://'+s)}catch(e){return['This does not look like a valid link.']}
+  var h=x.hostname.toLowerCase();
+  if(x.protocol==='http:'&&!/^https/i.test(s))f.push('It does not use https, so the connection is not encrypted.');
+  if(/^\d+\.\d+\.\d+\.\d+$/.test(h))f.push('It uses a number address instead of a normal website name.');
+  if(s.indexOf('@')>-1)f.push('It contains “@”, which can hide the real website.');
+  if(h.indexOf('xn--')>-1)f.push('It uses look-alike characters (punycode).');
+  if(['bit.ly','tinyurl.com','t.co','goo.gl','is.gd','cutt.ly','ow.ly','rb.gy'].indexOf(h)>-1)f.push('It is a shortened link. You cannot see where it really goes.');
+  if(h.split('.').length>4)f.push('It has many parts before the main name, which scammers use to look real.');
+  if((h.match(/-/g)||[]).length>=3)f.push('It has many hyphens, which is common in fake sites.');
+  if(/\.(top|xyz|click|loan|work|gq|tk|ml|cf)$/.test(h))f.push('It ends with an address type that is often misused in scams.');
+  if(/(login|verify|secure|account|update|bank|password|wallet|prize|free)/.test(s.toLowerCase()))f.push('It contains words scammers like (login, verify, prize…). Be careful.');
+  if(!f.length)f.push('No common warning signs found. This does NOT prove the link is safe.');
+  return f}
+$('lkgo').onclick=function(){var o=$('lkout');o.innerHTML='';chk($('lkin').value).forEach(function(t){var l=document.createElement('li');l.textContent=t;o.appendChild(l)})};
+
+/* Chat: talks to YOUR server through config.js. No keys live in this file. */
+var hist=[],busy=false,attached=null;
+function add(cls,t){var d=document.createElement('div');d.className='m '+cls;d.textContent=t;$('msgs').appendChild(d);d.scrollIntoView({behavior:'smooth',block:'nearest'});return d}
+async function askRazack(msgs){
+  var url=(window.RAZACK_CONFIG&&window.RAZACK_CONFIG.AI_ENDPOINT)||'';
+  if(!url)return{ok:false,text:'My AI brain is not connected yet. The RAZACK server must be set up first, so I cannot answer this message.'};
+  var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:msgs})});
+  if(!r.ok)throw new Error('http '+r.status);
+  var d=await r.json();return{ok:true,text:d.text||''}}
+async function send(){
+  if(busy)return;var v=$('txt').value.trim();
+  if(!v&&!attached)return;
+  add('u',(v||'')+(attached?(v?'\n':'')+'📎 '+attached+' (not sent to RAZACK yet)':''));
+  $('txt').value='';$('txt').style.height='auto';attached=null;$('chip').style.display='none';
+  if(!v)return;
+  hist.push({role:'user',content:v});
+  var msgs=hist.slice(-12);while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  var bubble=add('a','Thinking…');busy=true;$('send').style.opacity='.5';
+  try{var r=await askRazack(msgs);bubble.textContent=r.text||'I have no answer right now.';
+    if(r.ok)hist.push({role:'assistant',content:bubble.textContent});else hist.pop();
+  }catch(e){hist.pop();bubble.textContent='Sorry, I could not reach the RAZACK server. Please try again.'}
+  busy=false;$('send').style.opacity='1';bubble.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+$('send').onclick=send;
+$('txt').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('txt').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'});
+$('att').onclick=function(){$('file').click()};
+$('file').onchange=function(){var f=this.files&&this.files[0];if(!f)return;
+  attached=f.name;$('chip').textContent='📎 '+f.name;$('chip').style.display='inline-block';
+  $('status').textContent='File selected. RAZACK cannot read attachments yet.';this.value=''};
+var rec=null,listening=false;
+$('mic').onclick=function(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('status').textContent='Voice input is not available in this browser. Please type your message.';return}
+  if(listening&&rec){rec.stop();return}
+  try{rec=new SR();rec.lang='en-US';rec.interimResults=false;
+    rec.onstart=function(){listening=true;$('mic').classList.add('rec');$('status').textContent='Listening… tap the microphone again to stop.'};
+    rec.onresult=function(e){var t=e.results[0][0].transcript;$('txt').value=($('txt').value+' '+t).trim();$('status').textContent='Voice added to the message box.'};
+    rec.onerror=function(e){$('status').textContent='Voice input could not start ('+e.error+'). Please type your message.'};
+    rec.onend=function(){listening=false;$('mic').classList.remove('rec')};
+    rec.start()}catch(err){$('status').textContent='Voice input could not start. Please type your message.'}};
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+</script>
+</body>
+                                           </html>

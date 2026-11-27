@@ -354,7 +354,7 @@ askRazack = async function(msgs) {
   var url = (window.RAZACK_CONFIG && window.RAZACK_CONFIG.AI_ENDPOINT) || '';
 
   if (url) {
-    var r = await fetch(url, {
+    var r = await fetch(url, { 
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({messages: msgs})
@@ -376,7 +376,7 @@ askRazack = async function(msgs) {
     ok: false,
     text: 'RAZACK brain could not be loaded.'
   };
-};
+};html
 </script>
 </body>
-                                           </html>
+</html>                                          

@@ -348,6 +348,35 @@ $('mic').onclick=function(){
     rec.onend=function(){listening=false;$('mic').classList.remove('rec')};
     rec.start()}catch(err){$('status').textContent='Voice input could not start. Please type your message.'}};
 try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+</script><script src="brain.js"></script>
+<script>
+askRazack = async function(msgs) {
+  var url = (window.RAZACK_CONFIG && window.RAZACK_CONFIG.AI_ENDPOINT) || '';
+
+  if (url) {
+    var r = await fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({messages: msgs})
+    });
+    if (!r.ok) throw new Error('Server error');
+    var d = await r.json();
+    return {ok: true, text: d.text || ''};
+  }
+
+  if (window.RAZACK_BRAIN) {
+    var last = msgs[msgs.length - 1];
+    return {
+      ok: true,
+      text: window.RAZACK_BRAIN.reply(last ? last.content : '')
+    };
+  }
+
+  return {
+    ok: false,
+    text: 'RAZACK brain could not be loaded.'
+  };
+};
 </script>
 </body>
                                            </html>

@@ -378,5 +378,165 @@ askRazack = async function(msgs) {
   };
 };html
 </script>
+</body
+<style>
+#razack-float {
+  position: fixed;
+  right: 18px;
+  bottom: 85px;
+  z-index: 999999;
+  font-family: Arial, sans-serif;
+}
+#razack-float-btn {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: 2px solid #d6ad45;
+  background: radial-gradient(circle at 35% 30%, #555, #090909 70%);
+  color: #ffd76a;
+  font-size: 21px;
+  font-weight: bold;
+  box-shadow: 0 0 12px #d6ad45, 0 0 28px #8b6500;
+  cursor: pointer;
+}
+#razack-float-panel {
+  display: none;
+  position: absolute;
+  right: 0;
+  bottom: 75px;
+  width: min(310px, calc(100vw - 35px));
+  background: #111;
+  color: white;
+  border: 1px solid #bd9638;
+  border-radius: 16px;
+  padding: 13px;
+  box-shadow: 0 0 22px #000;
+}
+#razack-float-panel input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  margin: 9px 0;
+  border-radius: 9px;
+  border: 1px solid #777;
+  background: #222;
+  color: white;
+}
+#razack-float-panel button {
+  padding: 10px;
+  margin: 3px;
+  border-radius: 8px;
+  border: 1px solid #bd9638;
+  background: #242018;
+  color: #ffdc82;
+  cursor: pointer;
+}
+#razack-float-answer {
+  max-height: 150px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.5;
+}
+</style>
+
+<div id="razack-float">
+  <button id="razack-float-btn" aria-label="Open RAZACK assistant">R</button>
+
+  <div id="razack-float-panel">
+    <strong style="color:#ffd76a">RAZACK Assistant</strong>
+    <button id="razack-float-close" style="float:right">Close</button>
+
+    <div id="razack-float-answer">
+      Hello! I'm RAZACK. How can I help?
+    </div>
+
+    <input id="razack-float-input" placeholder="Ask RAZACK something...">
+
+    <button id="razack-float-send">Send</button>
+    <button id="razack-float-mic">🎙 Speak</button>
+    <button id="razack-float-stop">Stop voice</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var panel = document.getElementById('razack-float-panel');
+  var answer = document.getElementById('razack-float-answer');
+  var input = document.getElementById('razack-float-input');
+
+  document.getElementById('razack-float-btn').onclick = function () {
+    panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+  };
+
+  document.getElementById('razack-float-close').onclick = function () {
+    panel.style.display = 'none';
+  };
+
+  async function askRazackFloat() {
+    var question = input.value.trim();
+    if (!question) return;
+
+    answer.textContent = 'RAZACK is thinking...';
+    input.value = '';
+
+    try {
+      if (typeof window.askRazack !== 'function') {
+        throw new Error('Assistant connection not found.');
+      }
+
+      var result = await window.askRazack([
+        { role: 'user', content: question }
+      ]);
+
+      var reply = result && result.text
+        ? result.text
+        : 'I could not get a reply right now.';
+
+      answer.textContent = reply;
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        var speech = new SpeechSynthesisUtterance(reply);
+        speech.lang = 'en-US';
+        window.speechSynthesis.speak(speech);
+      }
+    } catch (error) {
+      answer.textContent = 'I could not connect. Please try again.';
+    }
+  }
+
+  document.getElementById('razack-float-send').onclick = askRazackFloat;
+
+  input.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') askRazackFloat();
+  });
+
+  document.getElementById('razack-float-stop').onclick = function () {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  };
+
+  document.getElementById('razack-float-mic').onclick = function () {
+    var Recognition = window.SpeechRecognition ||
+                      window.webkitSpeechRecognition;
+
+    if (!Recognition) {
+      answer.textContent = 'Voice input is not supported in this browser.';
+      return;
+    }
+    var recognition = new Recognition();
+    recognition.lang = 'en-US';
+    recognition.onresult = function (event) {
+      input.value = event.results[0][0].transcript;
+      askRazackFloat();
+    };
+    recognition.onerror = function () {
+      answer.textContent = 'Voice input could not start. Please try typing.';
+    };
+    recognition.start();
+  };
+})();
+</script>
 </body>
-</html>                                          
+</html>
+                                        
